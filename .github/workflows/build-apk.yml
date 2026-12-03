@@ -1,4 +1,4 @@
-name: Build Kumar 777 APK
+name: Build Kumar 777 APKs
 on:
   push:
     branches: [ main ]
@@ -23,11 +23,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Build user and admin APKs
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload user APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kumar-777-debug-apk
+          name: Kumar-777-user-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-777-admin-apk
+          path: admin/build/outputs/apk/debug/admin-debug.apk
           if-no-files-found: error
