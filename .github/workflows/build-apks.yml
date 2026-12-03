@@ -1,0 +1,30 @@
+name: Build Kumar 777 APKs
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APKs
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug :admin:assembleDebug
+      - name: Upload User APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-777-user-apk
+          path: app/build/outputs/apk/debug/*.apk
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-777-admin-apk
+          path: admin/build/outputs/apk/debug/*.apk
