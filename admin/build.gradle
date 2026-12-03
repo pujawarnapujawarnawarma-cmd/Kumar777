@@ -1,1 +1,13 @@
-plugins { id 'com.android.application' }\n\nandroid {\n    namespace 'com.kumar777.admin'\n    compileSdk 35\n    defaultConfig {\n        applicationId 'com.kumar777.admin'\n        minSdk 23\n        targetSdk 35\n        versionCode 1\n        versionName '1.0'\n    }\n}\n
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.kumar777.admin'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.kumar777.admin'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+}
