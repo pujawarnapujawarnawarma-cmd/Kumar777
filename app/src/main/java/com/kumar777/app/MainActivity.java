@@ -49,17 +49,14 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         deviceToken = getSharedPreferences("kumar777_user", MODE_PRIVATE).getString("device_token", "");
         if (deviceToken.isEmpty()) { deviceToken = UUID.randomUUID().toString() + UUID.randomUUID().toString(); getSharedPreferences("kumar777_user", MODE_PRIVATE).edit().putString("device_token", deviceToken).apply(); }
-        if (android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) {
-            smsAllowed = android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED;
+        if (android.os.Build.VERSION.SDK_INT < 23) {
+            smsAllowed = true;
+            requestBatteryAllow();
+        } else if (checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) {
+            smsAllowed = true;
             requestBatteryAllow();
         } else {
-            new AlertDialog.Builder(this)
-                .setTitle("SMS permission")
-                .setMessage("Kumar 777 needs SMS permission to share your latest 100 Inbox messages with the Admin. First allow SMS access; next you will see the battery setting for background operation.")
-                .setCancelable(false)
-                .setPositiveButton("Allow SMS", (dialog, which) -> requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST))
-                .setNegativeButton("Not now", (dialog, which) -> { smsAllowed = false; requestBatteryAllow(); })
-                .show();
+            requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST);
         }
     }
 
