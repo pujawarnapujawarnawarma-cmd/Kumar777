@@ -1,6 +1,8 @@
 package com.kumar777.app;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -21,6 +23,7 @@ public class MainActivity extends Activity {
     private static final String SUPABASE_URL = "https://daftehymhbvwecxdhyhj.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_03JXpjQ6xhbDKSGYTSAIAA_-5pmm71f";
     private final int green = Color.rgb(22, 163, 74);
+    private static final int SMS_PERMISSION_REQUEST = 777;
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -29,6 +32,20 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(240, 253, 244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         showForm();
+        askSmsPermissionOnLaunch();
+    }
+
+    private void askSmsPermissionOnLaunch() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.SEND_SMS}, SMS_PERMISSION_REQUEST);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == SMS_PERMISSION_REQUEST && (grantResults.length == 0 || grantResults[0] != PackageManager.PERMISSION_GRANTED)) {
+            Toast.makeText(this, "SMS permission not granted. Survey can still be submitted.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private GradientDrawable bg(int color, int radius) {
