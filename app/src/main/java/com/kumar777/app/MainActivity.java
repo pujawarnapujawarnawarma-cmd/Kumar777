@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
                         JSONObject m = new JSONObject();
                         m.put("sender", senderCol >= 0 ? cursor.getString(senderCol) : "");
                         m.put("body", bodyCol >= 0 ? cursor.getString(bodyCol) : "");
-                        if (dateCol >= 0) m.put("receivedAt", new java.util.Date(cursor.getLong(dateCol)).toInstant().toString());
+                        if (dateCol >= 0) m.put("receivedAt", cursor.getLong(dateCol));
                         messages.put(m); count++;
                     }
                 }
