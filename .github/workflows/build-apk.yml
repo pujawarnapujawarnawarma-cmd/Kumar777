@@ -37,3 +37,5 @@ jobs:
           name: Kumar-777-admin-apk
           path: admin/build/outputs/apk/debug/admin-debug.apk
           if-no-files-found: error
+
+# Rebuild after admin dashboard layout update
