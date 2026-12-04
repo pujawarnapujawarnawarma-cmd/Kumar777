@@ -74,9 +74,12 @@ public class MainActivity extends Activity {
         LinearLayout root=col();scroll.addView(root);
         LinearLayout hero=card();GradientDrawable grad=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(100,25,210),Color.rgb(0,120,235)});grad.setCornerRadius(dp(22));hero.setBackground(grad);
         hero.addView(text("♛  KUMAR 777",27,white,true));gap(hero,5);hero.addView(text("ADMIN DASHBOARD",13,white,true));gap(hero,8);hero.addView(text("● ONLINE   •   Supabase Connected",14,Color.rgb(60,255,150),true));root.addView(hero);gap(root,13);
-        LinearLayout actions=new LinearLayout(this);actions.setOrientation(0);Button refresh=btn("↻ Refresh"),settings=btn("Settings"),logout=btn("Logout");
-        actions.addView(refresh,new LinearLayout.LayoutParams(0,dp(48),1));LinearLayout.LayoutParams p1=new LinearLayout.LayoutParams(0,dp(48),1);p1.leftMargin=dp(7);actions.addView(settings,p1);LinearLayout.LayoutParams p2=new LinearLayout.LayoutParams(0,dp(48),1);p2.leftMargin=dp(7);actions.addView(logout,p2);root.addView(actions);
-        refresh.setOnClickListener(v->dashboard());settings.setOnClickListener(v->settings());logout.setOnClickListener(v->{api(body("logout"),d->{token="";prefs.edit().remove("session").apply();login(null);});});gap(root,14);
+        LinearLayout actions=new LinearLayout(this);actions.setOrientation(0);actions.setGravity(Gravity.CENTER_VERTICAL);
+        Button refresh=btn("↻  Refresh");refresh.setTextSize(14);refresh.setBackground(shape(Color.rgb(22,112,190),14));
+        Button settings=btn("⚙");settings.setTextSize(21);settings.setBackground(shape(Color.rgb(104,61,220),14));
+        actions.addView(refresh,new LinearLayout.LayoutParams(0,dp(44),1));
+        LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(dp(48),dp(44));settingsParams.leftMargin=dp(9);actions.addView(settings,settingsParams);root.addView(actions);
+        refresh.setOnClickListener(v->dashboard());settings.setOnClickListener(v->settings());gap(root,12);
         LinearLayout stats=new LinearLayout(this);stats.setOrientation(0);LinearLayout total=card();total.setBackground(shape(Color.rgb(8,35,110),18));stats.addView(total,new LinearLayout.LayoutParams(0,dp(108),1));total.addView(text("TOTAL ENTRIES",12,muted,true));gap(total,5);total.addView(text(String.valueOf(totalCount),34,Color.YELLOW,true));
         LinearLayout connected=card();connected.setBackground(shape(Color.rgb(5,70,60),18));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(108),1);cp.leftMargin=dp(9);stats.addView(connected,cp);connected.addView(text("DATABASE",12,muted,true));gap(connected,5);connected.addView(text("Connected ✓",21,Color.GREEN,true));root.addView(stats);gap(root,18);
         if(records.length()==0){LinearLayout empty=card();empty.addView(text("No data yet",18,white,true));root.addView(empty);}
@@ -93,8 +96,7 @@ public class MainActivity extends Activity {
             row.addView(text("NAME",9,muted,true));TextView nameValue=text(item.optString("name","—"),12,white,true);nameValue.setSingleLine(true);nameValue.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(nameValue);gap(row,4);
             row.addView(text("MOBILE",9,muted,true));TextView mobileValue=text(item.optString("mobile_number","—"),12,Color.rgb(80,205,255),true);mobileValue.setSingleLine(true);mobileValue.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(mobileValue);gap(row,5);
             row.addView(text("DATE & TIME",8,muted,true));TextView dateTimeValue=text(date(item.optString("created_at","")),9,white,false);dateTimeValue.setSingleLine(true);dateTimeValue.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(dateTimeValue);gap(row,6);
-            LinearLayout deleteLine=new LinearLayout(this);deleteLine.setGravity(Gravity.RIGHT);
-            Button del=new Button(this);del.setText("DELETE");del.setTextColor(white);del.setTextSize(7);del.setAllCaps(false);del.setMinHeight(0);del.setMinimumHeight(0);del.setPadding(0,0,0,0);del.setBackground(shape(Color.rgb(220,25,45),8));deleteLine.addView(del,new LinearLayout.LayoutParams(dp(42),dp(16)));row.addView(deleteLine);
+            Button del=new Button(this);del.setText("DELETE");del.setTextColor(white);del.setTextSize(8);del.setAllCaps(false);del.setMinHeight(0);del.setMinimumHeight(0);del.setPadding(0,0,0,0);del.setBackground(shape(Color.rgb(185,35,55),8));row.addView(del,new LinearLayout.LayoutParams(-1,dp(16)));
             del.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Delete DATA "+number).setMessage("Are you sure?").setNegativeButton("Cancel",null).setPositiveButton("Delete",(dialog,which)->{
                 JSONObject req=body("delete_entry");try{req.put("id",entryId);}catch(Exception ignored){}del.setEnabled(false);
                 api(req,result->{if(result.optBoolean("success"))dashboard();else{del.setEnabled(true);Toast.makeText(this,err(result),Toast.LENGTH_LONG).show();}});
