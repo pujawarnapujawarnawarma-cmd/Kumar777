@@ -39,3 +39,5 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after admin dashboard layout update
+
+# Rebuild compact two-column admin cards
