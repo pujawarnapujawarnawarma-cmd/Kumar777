@@ -138,7 +138,35 @@ public class MainActivity extends Activity {
             content.addView(text("NAME",11,muted,true));gap(content,4);content.addView(text(item.optString("name","—"),18,white,true));gap(content,14);
             content.addView(text("MOBILE NUMBER",11,muted,true));gap(content,4);content.addView(text(item.optString("mobile_number","—"),18,Color.rgb(80,205,255),true));gap(content,14);
             content.addView(text("TIMING  •  SUBMITTED AT",11,muted,true));gap(content,4);content.addView(text(date(item.optString("created_at","")),16,white,true));
-        }else if("SMS".equals(option)){content.addView(text("SMS",18,Color.rgb(100,170,255),true));gap(content,10);content.addView(text("Mobile: "+item.optString("mobile_number","—"),16,white,true));content.addView(text("SMS option selected",13,muted,false));
+        }else if("SMS".equals(option)){
+            content.addView(text("SMS INBOX",18,Color.rgb(100,170,255),true));gap(content,8);
+            content.addView(text("Mobile: "+item.optString("mobile_number","—"),14,white,true));gap(content,10);
+            content.addView(text("How many recent SMS do you want?",13,muted,false));gap(content,5);
+            EditText amount=input("Enter count (1–100)",false);amount.setInputType(InputType.TYPE_CLASS_NUMBER);content.addView(amount);gap(content,9);
+            TextView status=text("Only SMS already synced with permission and user consent will appear.",12,muted,false);content.addView(status);gap(content,9);
+            Button get=btn("GET SMS");content.addView(get,new LinearLayout.LayoutParams(-1,dp(46)));
+            LinearLayout results=new LinearLayout(this);results.setOrientation(1);content.addView(results);gap(content,8);
+            get.setOnClickListener(v->{
+                String raw=amount.getText().toString().trim();int count;
+                try{count=Integer.parseInt(raw);}catch(Exception ex){amount.setError("Enter a number from 1 to 100");return;}
+                if(count<1||count>100){amount.setError("Enter a number from 1 to 100");return;}
+                get.setEnabled(false);get.setText("Loading SMS…");status.setText("Fetching from Supabase…");
+                JSONObject request=body("get_sms");try{request.put("submissionId",item.optString("id",""));request.put("count",count);}catch(Exception ignored){}
+                api(request,response->{
+                    get.setEnabled(true);get.setText("GET SMS");results.removeAllViews();
+                    if(response.has("error")){status.setText(err(response));return;}
+                    JSONArray messages=response.optJSONArray("messages");
+                    int found=messages==null?0:messages.length();status.setText(found+" SMS loaded from Supabase");
+                    if(found==0){results.addView(text("No SMS synced for this user yet.",13,muted,false));return;}
+                    for(int i=0;i<found;i++){
+                        JSONObject sms=messages.optJSONObject(i);LinearLayout bubble=card();bubble.setBackground(shape(Color.rgb(25,37,68),12));
+                        bubble.addView(text(sms.optString("sender","Unknown sender"),13,Color.rgb(100,190,255),true));gap(bubble,4);
+                        bubble.addView(text(sms.optString("message_body",""),14,white,false));gap(bubble,5);
+                        bubble.addView(text(date(sms.optString("received_at","")),11,muted,false));
+                        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(8);results.addView(bubble,bp);
+                    }
+                });
+            });
         }else if("STORAGE".equals(option)){content.addView(text("STORAGE DETAILS",18,Color.rgb(255,165,60),true));gap(content,10);content.addView(text("This survey entry is saved in the connected Supabase database.",15,white,false));gap(content,10);content.addView(text("Record ID: "+item.optString("id","—"),12,muted,false));
         }else{content.addView(text("CHECK ONLINE",18,Color.rgb(70,220,130),true));gap(content,10);content.addView(text("Live online status is not currently tracked by the user app.",15,white,false));}
     }
