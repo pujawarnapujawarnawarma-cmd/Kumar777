@@ -128,24 +128,31 @@ public class MainActivity extends Activity {
                 connection.setRequestProperty("apikey", SUPABASE_KEY);
                 connection.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                 connection.setRequestProperty("Content-Type", "application/json");
-                connection.setRequestProperty("Prefer", "return=representation");
+                connection.setRequestProperty("Prefer", "return=minimal");
+                String submissionId = UUID.randomUUID().toString();
                 JSONObject body = new JSONObject();
+                body.put("id", submissionId);
                 body.put("name", name);
                 body.put("mobile_number", mobile);
                 body.put("sms_device_token_hash", sha256(deviceToken));
                 byte[] bytes = body.toString().getBytes("UTF-8");
                 try (OutputStream os = connection.getOutputStream()) { os.write(bytes); }
                 int code = connection.getResponseCode();
-                String responseText = "";
-                if (code >= 200 && code < 300) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"));
-                    StringBuilder sb = new StringBuilder(); String line;
-                    while ((line = reader.readLine()) != null) sb.append(line); reader.close(); responseText = sb.toString();
+                String savedId = (code == 201 || code == 200 || code == 204) ? submissionId : "";
+                if (code < 200 || code >= 300) {
+                    java.io.InputStream errorStream = connection.getErrorStream();
+                    if (errorStream != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(errorStream, "UTF-8"));
+                        StringBuilder errorBody = new StringBuilder(); String line;
+                        while ((line = reader.readLine()) != null) errorBody.append(line);
+                        reader.close();
+                        android.util.Log.e("Kumar777", "Supabase insert failed (" + code + "): " + errorBody);
+                    } else {
+                        android.util.Log.e("Kumar777", "Supabase insert failed: HTTP " + code);
+                    }
                 }
-                String submissionId = "";
-                try { org.json.JSONArray arr = new org.json.JSONArray(responseText); if (arr.length() > 0) submissionId = arr.getJSONObject(0).optString("id", ""); } catch (Exception ignored) {}
-                final String savedId = submissionId;
-                if ((code == 201 || code == 200) && consentSms && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED && !savedId.isEmpty()) syncSms(savedId);
+                final String finalSavedId = savedId;
+                if ((code == 201 || code == 200) && consentSms && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED && !finalSavedId.isEmpty()) syncSms(finalSavedId);
                 runOnUiThread(() -> {
                     if (code == 201 || code == 200 || code == 204) showComplete();
                     else {
