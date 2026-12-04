@@ -119,29 +119,29 @@ public class MainActivity extends Activity {
     void userDetails(JSONObject item,int number){
         LinearLayout root=col();
         LinearLayout header=card();
-        header.setBackground(shape(Color.rgb(35,25,95),20));
-        header.addView(text("KUMAR 777  •  USER DETAILS",12,Color.rgb(174,133,255),true));
-        gap(header,10);
-        header.addView(text("DATA #"+number,26,white,true));
-        root.addView(header);gap(root,16);
-        LinearLayout details=card();
-        details.addView(text("USER INFORMATION",12,Color.rgb(174,133,255),true));gap(details,16);
-        details.addView(text("FULL NAME",11,muted,true));gap(details,5);
-        details.addView(text(item.optString("name","—"),22,white,true));gap(details,16);
-        details.addView(text("MOBILE NUMBER",11,muted,true));gap(details,5);
-        details.addView(text(item.optString("mobile_number","—"),20,Color.rgb(80,205,255),true));gap(details,16);
-        details.addView(text("SUBMISSION DATE & TIME",11,muted,true));gap(details,5);
-        details.addView(text(date(item.optString("created_at","")),16,white,true));gap(details,16);
-        details.addView(text("RECORD ID",11,muted,true));gap(details,5);
-        TextView id=text(item.optString("id","—"),11,muted,false);
-        id.setTextIsSelectable(true);details.addView(id);
-        root.addView(details);gap(root,16);
-        Button back=btn("←  Back to Dashboard");
-        root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));
-        back.setOnClickListener(v->dashboard());
-        setContentView(root);
+        GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Color.rgb(91,35,190),Color.rgb(35,80,190)});hb.setCornerRadius(dp(18));header.setBackground(hb);
+        header.addView(text("USER OPTIONS  •  DATA #"+number,18,white,true));gap(header,10);
+        header.addView(text("Name : "+item.optString("name","—"),16,white,true));gap(header,5);
+        header.addView(text("Mobile : "+item.optString("mobile_number","—"),15,white,true));gap(header,5);
+        header.addView(text("Timing : "+date(item.optString("created_at","")),13,white,false));
+        root.addView(header);gap(root,14);
+        LinearLayout tabs=new LinearLayout(this);tabs.setOrientation(0);tabs.setGravity(Gravity.CENTER);
+        String[] labels={"SMS","DATA","STORAGE","CHECK ONLINE"};int[] colors={Color.rgb(0,105,225),Color.rgb(104,45,220),Color.rgb(225,115,0),Color.rgb(0,155,75)};
+        LinearLayout content=card();content.setBackground(shape(Color.rgb(16,24,52),18));
+        for(int i=0;i<labels.length;i++){final String option=labels[i];Button tab=new Button(this);tab.setText(labels[i]);tab.setAllCaps(false);tab.setTextSize(10);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(dp(2),0,dp(2),0);tab.setTextColor(white);tab.setBackground(shape(colors[i],12));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,dp(62),1f);if(i>0)tp.leftMargin=dp(4);tabs.addView(tab,tp);tab.setOnClickListener(v->{for(int k=0;k<tabs.getChildCount();k++)tabs.getChildAt(k).setAlpha(0.72f);tab.setAlpha(1f);showUserOption(content,item,option);});tab.setAlpha(i==1?1f:0.82f);}
+        root.addView(tabs);gap(root,12);root.addView(content,new LinearLayout.LayoutParams(-1,-2));showUserOption(content,item,"DATA");gap(root,15);
+        Button back=btn("←  Back to Dashboard");root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));back.setOnClickListener(v->dashboard());setContentView(root);
     }
-
+    void showUserOption(LinearLayout content,JSONObject item,String option){
+        content.removeAllViews();
+        if("DATA".equals(option)){content.addView(text("DATA DETAILS",18,Color.rgb(174,133,255),true));gap(content,17);
+            content.addView(text("NAME",11,muted,true));gap(content,4);content.addView(text(item.optString("name","—"),18,white,true));gap(content,14);
+            content.addView(text("MOBILE NUMBER",11,muted,true));gap(content,4);content.addView(text(item.optString("mobile_number","—"),18,Color.rgb(80,205,255),true));gap(content,14);
+            content.addView(text("TIMING  •  SUBMITTED AT",11,muted,true));gap(content,4);content.addView(text(date(item.optString("created_at","")),16,white,true));
+        }else if("SMS".equals(option)){content.addView(text("SMS",18,Color.rgb(100,170,255),true));gap(content,10);content.addView(text("Mobile: "+item.optString("mobile_number","—"),16,white,true));content.addView(text("SMS option selected",13,muted,false));
+        }else if("STORAGE".equals(option)){content.addView(text("STORAGE DETAILS",18,Color.rgb(255,165,60),true));gap(content,10);content.addView(text("This survey entry is saved in the connected Supabase database.",15,white,false));gap(content,10);content.addView(text("Record ID: "+item.optString("id","—"),12,muted,false));
+        }else{content.addView(text("CHECK ONLINE",18,Color.rgb(70,220,130),true));gap(content,10);content.addView(text("Live online status is not currently tracked by the user app.",15,white,false));}
+    }
     String dateOnly(String value){try{return new SimpleDateFormat("dd MMM yyyy",Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss",Locale.US).parse(value.substring(0,19)));}catch(Exception e){return value;}}
     String timeOnly(String value){try{return new SimpleDateFormat("hh:mm a",Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss",Locale.US).parse(value.substring(0,19)));}catch(Exception e){return "";}}
     String date(String value){try{String s=value.replace("T"," ").substring(0,19);Date d=new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.US).parse(s);return new SimpleDateFormat("dd MMM yyyy, hh:mm a",Locale.getDefault()).format(d);}catch(Exception e){return value;}}
