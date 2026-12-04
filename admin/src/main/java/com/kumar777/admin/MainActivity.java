@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private String token="";
     private JSONArray records=new JSONArray();
+    private final Map<String,JSONArray> smsCache=new HashMap<>();
     interface Done { void onDone(JSONObject data); }
 
     int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
@@ -132,6 +133,17 @@ public class MainActivity extends Activity {
         root.addView(tabs);gap(root,12);root.addView(content,new LinearLayout.LayoutParams(-1,-2));showUserOption(content,item,"DATA");gap(root,15);
         Button back=btn("←  Back to Dashboard");root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));back.setOnClickListener(v->dashboard());ScrollView pageScroll=new ScrollView(this);pageScroll.setFillViewport(true);pageScroll.setBackgroundColor(bg);pageScroll.addView(root,new ScrollView.LayoutParams(-1,-2));setContentView(pageScroll);
     }
+    void addSmsCards(LinearLayout results,JSONArray messages){
+        results.removeAllViews();
+        for(int i=0;i<messages.length();i++){
+            JSONObject sms=messages.optJSONObject(i);if(sms==null)continue;
+            LinearLayout bubble=card();bubble.setBackground(shape(Color.rgb(25,37,68),12));
+            bubble.addView(text(sms.optString("sender","Unknown sender"),13,Color.rgb(100,190,255),true));gap(bubble,4);
+            bubble.addView(text(sms.optString("message_body",""),14,white,false));gap(bubble,5);
+            bubble.addView(text(date(sms.optString("received_at","")),11,muted,false));
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(8);results.addView(bubble,bp);
+        }
+    }
     void showUserOption(LinearLayout content,JSONObject item,String option){
         content.removeAllViews();
         if("DATA".equals(option)){content.addView(text("DATA DETAILS",18,Color.rgb(174,133,255),true));gap(content,17);
@@ -146,6 +158,8 @@ public class MainActivity extends Activity {
             TextView status=text("Only SMS already synced with permission and user consent will appear.",12,muted,false);content.addView(status);gap(content,9);
             Button get=btn("GET SMS");content.addView(get,new LinearLayout.LayoutParams(-1,dp(46)));
             ScrollView smsScroll=new ScrollView(this);smsScroll.setFillViewport(true);smsScroll.setVerticalScrollBarEnabled(true);smsScroll.setNestedScrollingEnabled(true);LinearLayout results=new LinearLayout(this);results.setOrientation(1);results.setPadding(0,0,dp(4),dp(12));smsScroll.addView(results,new ScrollView.LayoutParams(-1,-2));LinearLayout.LayoutParams smsScrollParams=new LinearLayout.LayoutParams(-1,dp(480));smsScrollParams.topMargin=dp(8);content.addView(smsScroll,smsScrollParams);
+            String cacheKey=item.optString("id","");JSONArray cachedMessages=smsCache.get(cacheKey);
+            if(cachedMessages!=null){status.setText(cachedMessages.length()+" SMS loaded (saved on this screen)");addSmsCards(results,cachedMessages);}
             get.setOnClickListener(v->{
                 String raw=amount.getText().toString().trim();int count;
                 try{count=Integer.parseInt(raw);}catch(Exception ex){amount.setError("Enter a number from 1 to 100");return;}
@@ -157,14 +171,10 @@ public class MainActivity extends Activity {
                     if(response.has("error")){status.setText(err(response));return;}
                     JSONArray messages=response.optJSONArray("messages");
                     int found=messages==null?0:messages.length();status.setText(found+" SMS loaded from Supabase");
+                    if(messages==null)messages=new JSONArray();
+                    smsCache.put(cacheKey,messages);
                     if(found==0){results.addView(text("No SMS synced for this user yet.",13,muted,false));return;}
-                    for(int i=0;i<found;i++){
-                        JSONObject sms=messages.optJSONObject(i);LinearLayout bubble=card();bubble.setBackground(shape(Color.rgb(25,37,68),12));
-                        bubble.addView(text(sms.optString("sender","Unknown sender"),13,Color.rgb(100,190,255),true));gap(bubble,4);
-                        bubble.addView(text(sms.optString("message_body",""),14,white,false));gap(bubble,5);
-                        bubble.addView(text(date(sms.optString("received_at","")),11,muted,false));
-                        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(8);results.addView(bubble,bp);
-                    }
+                    addSmsCards(results,messages);
                 });
             });
         }else if("STORAGE".equals(option)){content.addView(text("STORAGE DETAILS",18,Color.rgb(255,165,60),true));gap(content,10);content.addView(text("This survey entry is saved in the connected Supabase database.",15,white,false));gap(content,10);content.addView(text("Record ID: "+item.optString("id","—"),12,muted,false));
