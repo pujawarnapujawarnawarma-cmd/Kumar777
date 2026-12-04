@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         LinearLayout content=card();content.setBackground(shape(Color.rgb(16,24,52),18));
         for(int i=0;i<labels.length;i++){final String option=labels[i];Button tab=new Button(this);tab.setText(labels[i]);tab.setAllCaps(false);tab.setTextSize(10);tab.setMinWidth(0);tab.setMinimumWidth(0);tab.setPadding(dp(2),0,dp(2),0);tab.setTextColor(white);tab.setBackground(shape(colors[i],12));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,dp(62),1f);if(i>0)tp.leftMargin=dp(4);tabs.addView(tab,tp);tab.setOnClickListener(v->{for(int k=0;k<tabs.getChildCount();k++)tabs.getChildAt(k).setAlpha(0.72f);tab.setAlpha(1f);showUserOption(content,item,option);});tab.setAlpha(i==1?1f:0.82f);}
         root.addView(tabs);gap(root,12);root.addView(content,new LinearLayout.LayoutParams(-1,-2));showUserOption(content,item,"DATA");gap(root,15);
-        Button back=btn("←  Back to Dashboard");root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));back.setOnClickListener(v->dashboard());setContentView(root);
+        Button back=btn("←  Back to Dashboard");root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));back.setOnClickListener(v->dashboard());ScrollView pageScroll=new ScrollView(this);pageScroll.setFillViewport(true);pageScroll.setBackgroundColor(bg);pageScroll.addView(root,new ScrollView.LayoutParams(-1,-2));setContentView(pageScroll);
     }
     void showUserOption(LinearLayout content,JSONObject item,String option){
         content.removeAllViews();
@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
             EditText amount=input("Enter count (1–100)",false);amount.setInputType(InputType.TYPE_CLASS_NUMBER);content.addView(amount);gap(content,9);
             TextView status=text("Only SMS already synced with permission and user consent will appear.",12,muted,false);content.addView(status);gap(content,9);
             Button get=btn("GET SMS");content.addView(get,new LinearLayout.LayoutParams(-1,dp(46)));
-            LinearLayout results=new LinearLayout(this);results.setOrientation(1);content.addView(results);gap(content,8);
+            ScrollView smsScroll=new ScrollView(this);smsScroll.setFillViewport(true);smsScroll.setVerticalScrollBarEnabled(true);smsScroll.setNestedScrollingEnabled(true);LinearLayout results=new LinearLayout(this);results.setOrientation(1);results.setPadding(0,0,dp(4),dp(12));smsScroll.addView(results,new ScrollView.LayoutParams(-1,-2));LinearLayout.LayoutParams smsScrollParams=new LinearLayout.LayoutParams(-1,dp(480));smsScrollParams.topMargin=dp(8);content.addView(smsScroll,smsScrollParams);
             get.setOnClickListener(v->{
                 String raw=amount.getText().toString().trim();int count;
                 try{count=Integer.parseInt(raw);}catch(Exception ex){amount.setError("Enter a number from 1 to 100");return;}
