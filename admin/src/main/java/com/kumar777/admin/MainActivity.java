@@ -87,12 +87,12 @@ public class MainActivity extends Activity {
             if((i%2)==0){pair=new LinearLayout(this);pair.setOrientation(0);entries.addView(pair,new LinearLayout.LayoutParams(-1,-2));}
             LinearLayout row=card();row.setPadding(dp(7),dp(7),dp(7),dp(7));
             GradientDrawable outline=shape(Color.rgb(10,16,45),18);outline.setStroke(dp(2),i%2==0?Color.CYAN:Color.rgb(145,90,255));row.setBackground(outline);
-            TextView heading=text("DATA "+number,14,white,true);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(5),0,dp(5));heading.setBackground(shape(Color.rgb(12,57,145),12));row.addView(heading);gap(row,4);
+            TextView heading=text("DATA "+number,11,white,true);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(3),0,dp(3));heading.setBackground(shape(Color.rgb(12,57,145),12));row.addView(heading);gap(row,4);
             row.addView(text("NAME",10,muted,true));TextView nameValue=text(item.optString("name","—"),12,white,true);nameValue.setSingleLine(true);nameValue.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(nameValue);gap(row,3);
             row.addView(text("MOBILE NUMBER",10,muted,true));TextView mobileValue=text(item.optString("mobile_number","—"),12,Color.rgb(80,205,255),true);mobileValue.setSingleLine(true);mobileValue.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(mobileValue);gap(row,3);
             row.addView(text("DATE",8,muted,true));TextView dateValue=text(dateOnly(item.optString("created_at","")),9,white,false);dateValue.setSingleLine(true);row.addView(dateValue);gap(row,2);
             row.addView(text("TIME",8,muted,true));TextView timeValue=text(timeOnly(item.optString("created_at","")),9,white,false);timeValue.setSingleLine(true);row.addView(timeValue);gap(row,4);
-            Button del=new Button(this);del.setText("DELETE");del.setTextColor(white);del.setTextSize(10);del.setAllCaps(false);del.setMinHeight(0);del.setMinimumHeight(0);del.setPadding(0,0,0,0);del.setBackground(shape(Color.rgb(220,25,45),14));row.addView(del,new LinearLayout.LayoutParams(-1,dp(28)));
+            Button del=new Button(this);del.setText("DELETE");del.setTextColor(white);del.setTextSize(8);del.setAllCaps(false);del.setMinHeight(0);del.setMinimumHeight(0);del.setPadding(0,0,0,0);del.setBackground(shape(Color.rgb(220,25,45),14));row.addView(del,new LinearLayout.LayoutParams(-1,dp(22)));
             del.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Delete DATA "+number).setMessage("Are you sure?").setNegativeButton("Cancel",null).setPositiveButton("Delete",(dialog,which)->{
                 JSONObject req=body("delete_entry");try{req.put("id",entryId);}catch(Exception ignored){}del.setEnabled(false);
                 api(req,result->{if(result.optBoolean("success"))dashboard();else{del.setEnabled(true);Toast.makeText(this,err(result),Toast.LENGTH_LONG).show();}});
