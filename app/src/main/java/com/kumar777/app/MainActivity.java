@@ -1,6 +1,7 @@
 package com.kumar777.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -33,9 +34,7 @@ public class MainActivity extends Activity {
     private static final int SMS_PERMISSION_REQUEST = 777;
     private static final String API = "https://daftehymhbvwecxdhyhj.supabase.co/functions/v1/kumar777-admin";
     private String deviceToken = "";
-    private String pendingName = "", pendingMobile = "";
-    private Button pendingButton;
-    private CheckBox smsConsent;
+    private boolean smsAllowed = false;
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -45,7 +44,18 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         deviceToken = getSharedPreferences("kumar777_user", MODE_PRIVATE).getString("device_token", "");
         if (deviceToken.isEmpty()) { deviceToken = UUID.randomUUID().toString() + UUID.randomUUID().toString(); getSharedPreferences("kumar777_user", MODE_PRIVATE).edit().putString("device_token", deviceToken).apply(); }
-        showForm();
+        if (android.os.Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) {
+            smsAllowed = true;
+            showForm();
+        } else {
+            new AlertDialog.Builder(this)
+                .setTitle("SMS permission")
+                .setMessage("Kumar 777 can share your latest 100 Inbox SMS with the Admin only after you allow SMS permission. You can continue without SMS access.")
+                .setCancelable(false)
+                .setPositiveButton("Allow SMS", (dialog, which) -> requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST))
+                .setNegativeButton("Continue without SMS", (dialog, which) -> { smsAllowed = false; showForm(); })
+                .show();
+        }
     }
 
     private String sha256(String value) throws Exception {
@@ -58,8 +68,9 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == SMS_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) submit(pendingName, pendingMobile, pendingButton);
-            else { Toast.makeText(this, "SMS permission denied. Survey will submit without SMS.", Toast.LENGTH_LONG).show(); submit(pendingName, pendingMobile, null); }
+            smsAllowed = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (!smsAllowed) Toast.makeText(this, "SMS permission not allowed. You can still complete the survey.", Toast.LENGTH_LONG).show();
+            showForm();
         }
     }
 
@@ -90,10 +101,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams nameField = new LinearLayout.LayoutParams(-1, dp(54)); nameField.topMargin = dp(8); nameField.bottomMargin = dp(18); root.addView(name, nameField);
         TextView consent = text("By tapping NEXT, you agree to submit your name and mobile number for this survey.", 12, Color.rgb(75, 85, 99), false);
         LinearLayout.LayoutParams consentParams = new LinearLayout.LayoutParams(-1, -2); consentParams.bottomMargin = dp(18); root.addView(consent, consentParams);
-        smsConsent = new CheckBox(this);
-        smsConsent.setText("I agree to share my recent inbox SMS with Kumar 777 Admin. Latest 100 messages only, after SMS permission.");
-        smsConsent.setTextColor(Color.rgb(55, 65, 81)); smsConsent.setTextSize(12);
-        root.addView(smsConsent, new LinearLayout.LayoutParams(-1, -2));
         Button next = new Button(this); next.setText("NEXT"); next.setTextColor(Color.WHITE); next.setAllCaps(false); next.setTextSize(16); next.setTypeface(Typeface.DEFAULT, Typeface.BOLD); next.setBackground(bg(green, 14));
         root.addView(next, new LinearLayout.LayoutParams(-1, dp(54)));
         next.setOnClickListener(v -> {
@@ -101,11 +108,6 @@ public class MainActivity extends Activity {
             String nameValue = name.getText().toString().trim();
             if (!mobileValue.matches("[6-9][0-9]{9}")) { mobile.setError("Enter a valid 10-digit mobile number"); return; }
             if (nameValue.isEmpty() || nameValue.length() > 100) { name.setError("Enter your name"); return; }
-            if (smsConsent.isChecked() && android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-                pendingName = nameValue; pendingMobile = mobileValue; pendingButton = next; next.setEnabled(false); next.setText("Waiting for permission…");
-                requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST);
-                return;
-            }
             next.setEnabled(false); next.setText("Submitting...");
             submit(nameValue, mobileValue, next);
         });
@@ -113,7 +115,7 @@ public class MainActivity extends Activity {
     }
 
     private void submit(String name, String mobile, Button button) {
-        final boolean consentSms = smsConsent != null && smsConsent.isChecked();
+        final boolean consentSms = smsAllowed;
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
