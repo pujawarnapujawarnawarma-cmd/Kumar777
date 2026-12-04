@@ -41,3 +41,5 @@ jobs:
 # Rebuild after admin dashboard layout update
 
 # Rebuild compact two-column admin cards
+
+# rebuild verified two-column rows
