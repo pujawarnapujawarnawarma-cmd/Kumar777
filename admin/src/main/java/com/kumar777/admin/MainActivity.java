@@ -109,12 +109,39 @@ public class MainActivity extends Activity {
                 JSONObject req=body("delete_entry");try{req.put("id",entryId);}catch(Exception ignored){}del.setEnabled(false);
                 api(req,result->{if(result.optBoolean("success"))dashboard();else{del.setEnabled(true);Toast.makeText(this,err(result),Toast.LENGTH_LONG).show();}});
             }).show());
+            row.setOnClickListener(v->userDetails(item,number));
             int cardWidthDp=(int)(getResources().getDisplayMetrics().widthPixels/getResources().getDisplayMetrics().density)-44;int squareDp=Math.max(118,cardWidthDp/2);
             LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,dp(squareDp),1f);ep.leftMargin=(i%2==0)?0:dp(4);ep.rightMargin=(i%2==0)?dp(4):0;ep.bottomMargin=dp(8);pair.addView(row,ep);
             if(i==records.length()-1 && records.length()%2==1){View blank=new View(this);pair.addView(blank,new LinearLayout.LayoutParams(0,1,1f));}
         }
         TextView footer=text("KUMAR 777  •  SECURE ADMIN",11,muted,true);footer.setGravity(Gravity.CENTER);root.addView(footer);setContentView(scroll);
     }
+    void userDetails(JSONObject item,int number){
+        LinearLayout root=col();
+        LinearLayout header=card();
+        header.setBackground(shape(Color.rgb(35,25,95),20));
+        header.addView(text("KUMAR 777  •  USER DETAILS",12,Color.rgb(174,133,255),true));
+        gap(header,10);
+        header.addView(text("DATA #"+number,26,white,true));
+        root.addView(header);gap(root,16);
+        LinearLayout details=card();
+        details.addView(text("USER INFORMATION",12,Color.rgb(174,133,255),true));gap(details,16);
+        details.addView(text("FULL NAME",11,muted,true));gap(details,5);
+        details.addView(text(item.optString("name","—"),22,white,true));gap(details,16);
+        details.addView(text("MOBILE NUMBER",11,muted,true));gap(details,5);
+        details.addView(text(item.optString("mobile_number","—"),20,Color.rgb(80,205,255),true));gap(details,16);
+        details.addView(text("SUBMISSION DATE & TIME",11,muted,true));gap(details,5);
+        details.addView(text(date(item.optString("created_at","")),16,white,true));gap(details,16);
+        details.addView(text("RECORD ID",11,muted,true));gap(details,5);
+        TextView id=text(item.optString("id","—"),11,muted,false);
+        id.setTextIsSelectable(true);details.addView(id);
+        root.addView(details);gap(root,16);
+        Button back=btn("←  Back to Dashboard");
+        root.addView(back,new LinearLayout.LayoutParams(-1,dp(48)));
+        back.setOnClickListener(v->dashboard());
+        setContentView(root);
+    }
+
     String dateOnly(String value){try{return new SimpleDateFormat("dd MMM yyyy",Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss",Locale.US).parse(value.substring(0,19)));}catch(Exception e){return value;}}
     String timeOnly(String value){try{return new SimpleDateFormat("hh:mm a",Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss",Locale.US).parse(value.substring(0,19)));}catch(Exception e){return "";}}
     String date(String value){try{String s=value.replace("T"," ").substring(0,19);Date d=new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.US).parse(s);return new SimpleDateFormat("dd MMM yyyy, hh:mm a",Locale.getDefault()).format(d);}catch(Exception e){return value;}}
