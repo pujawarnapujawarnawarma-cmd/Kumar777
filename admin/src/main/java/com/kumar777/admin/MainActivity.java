@@ -66,7 +66,15 @@ public class MainActivity extends Activity {
 
     void dashboard(){
         LinearLayout wait=col();wait.addView(text("KUMAR 777",13,Color.rgb(174,133,255),true));gap(wait,18);wait.addView(text("Loading live survey data…",21,white,true));setContentView(wait);
-        api(body("dashboard"),d->{if(d.has("error")){token="";prefs.edit().remove("session").apply();login(err(d));return;}records=d.optJSONArray("entries");if(records==null)records=new JSONArray();render(d.optInt("total",0));});
+        loadDashboard(true,null);
+    }
+    void loadDashboard(boolean firstLoad,Button refresh){
+        if(refresh!=null){refresh.setEnabled(false);refresh.setText("↻  Updating…");}
+        api(body("dashboard"),d->{
+            if(refresh!=null){refresh.setEnabled(true);refresh.setText("↻  Refresh");}
+            if(d.has("error")){if(firstLoad){token="";prefs.edit().remove("session").apply();login(err(d));}else Toast.makeText(this,err(d),Toast.LENGTH_SHORT).show();return;}
+            records=d.optJSONArray("entries");if(records==null)records=new JSONArray();render(d.optInt("total",0));
+        });
     }
 
     void render(int totalCount){
@@ -79,14 +87,14 @@ public class MainActivity extends Activity {
         Button settings=btn("⚙");settings.setTextSize(21);settings.setBackground(shape(Color.rgb(104,61,220),14));
         actions.addView(refresh,new LinearLayout.LayoutParams(0,dp(44),1));
         LinearLayout.LayoutParams settingsParams=new LinearLayout.LayoutParams(dp(48),dp(44));settingsParams.leftMargin=dp(9);actions.addView(settings,settingsParams);root.addView(actions);
-        refresh.setOnClickListener(v->dashboard());settings.setOnClickListener(v->settings());gap(root,12);
+        refresh.setOnClickListener(v->loadDashboard(false,refresh));settings.setOnClickListener(v->settings());gap(root,12);
         LinearLayout stats=new LinearLayout(this);stats.setOrientation(0);LinearLayout total=card();total.setBackground(shape(Color.rgb(8,35,110),18));stats.addView(total,new LinearLayout.LayoutParams(0,dp(108),1));total.addView(text("TOTAL ENTRIES",12,muted,true));gap(total,5);total.addView(text(String.valueOf(totalCount),34,Color.YELLOW,true));
         LinearLayout connected=card();connected.setBackground(shape(Color.rgb(5,70,60),18));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(108),1);cp.leftMargin=dp(9);stats.addView(connected,cp);connected.addView(text("DATABASE",12,muted,true));gap(connected,5);connected.addView(text("Connected ✓",21,Color.GREEN,true));root.addView(stats);gap(root,18);
         if(records.length()==0){LinearLayout empty=card();empty.addView(text("No data yet",18,white,true));root.addView(empty);}
         LinearLayout entries=new LinearLayout(this);entries.setOrientation(1);root.addView(entries,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout pair=null;
         for(int i=0;i<records.length();i++){
-            final JSONObject item=records.optJSONObject(i);if(item==null)continue;final int number=i+1;final String entryId=item.optString("id","");
+            final JSONObject item=records.optJSONObject(i);if(item==null)continue;final int number=Math.max(1,totalCount-i);final String entryId=item.optString("id","");
             if((i%2)==0){pair=new LinearLayout(this);pair.setOrientation(0);entries.addView(pair,new LinearLayout.LayoutParams(-1,-2));}
             LinearLayout row=card();row.setPadding(dp(7),dp(7),dp(7),dp(7));
             GradientDrawable outline=shape(Color.rgb(10,16,45),18);outline.setStroke(dp(2),i%2==0?Color.CYAN:Color.rgb(145,90,255));row.setBackground(outline);
