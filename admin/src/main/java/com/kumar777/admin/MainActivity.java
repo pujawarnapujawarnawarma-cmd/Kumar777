@@ -80,11 +80,9 @@ public class MainActivity extends Activity {
         LinearLayout stats=new LinearLayout(this);stats.setOrientation(0);LinearLayout total=card();total.setBackground(shape(Color.rgb(8,35,110),18));stats.addView(total,new LinearLayout.LayoutParams(0,dp(108),1));total.addView(text("TOTAL ENTRIES",12,muted,true));gap(total,5);total.addView(text(String.valueOf(totalCount),34,Color.YELLOW,true));
         LinearLayout connected=card();connected.setBackground(shape(Color.rgb(5,70,60),18));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(108),1);cp.leftMargin=dp(9);stats.addView(connected,cp);connected.addView(text("DATABASE",12,muted,true));gap(connected,5);connected.addView(text("Connected ✓",21,Color.GREEN,true));root.addView(stats);gap(root,18);
         if(records.length()==0){LinearLayout empty=card();empty.addView(text("No data yet",18,white,true));root.addView(empty);}
-        LinearLayout entries=new LinearLayout(this);entries.setOrientation(1);root.addView(entries);
-        LinearLayout pair=null;
+        GridLayout entries=new GridLayout(this);entries.setColumnCount(2);root.addView(entries,new LinearLayout.LayoutParams(-1,-2));
         for(int i=0;i<records.length();i++){
             final JSONObject item=records.optJSONObject(i);if(item==null)continue;final int number=i+1;final String entryId=item.optString("id","");
-            if((i%2)==0){pair=new LinearLayout(this);pair.setOrientation(0);entries.addView(pair,new LinearLayout.LayoutParams(-1,-2));}
             LinearLayout row=card();row.setPadding(dp(11),dp(12),dp(11),dp(12));
             GradientDrawable outline=shape(Color.rgb(10,16,45),18);outline.setStroke(dp(2),i%2==0?Color.CYAN:Color.rgb(145,90,255));row.setBackground(outline);
             TextView heading=text("DATA "+number,17,white,true);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(9),0,dp(9));heading.setBackground(shape(Color.rgb(12,57,145),12));row.addView(heading);gap(row,12);
@@ -97,7 +95,7 @@ public class MainActivity extends Activity {
                 JSONObject req=body("delete_entry");try{req.put("id",entryId);}catch(Exception ignored){}del.setEnabled(false);
                 api(req,result->{if(result.optBoolean("success"))dashboard();else{del.setEnabled(true);Toast.makeText(this,err(result),Toast.LENGTH_LONG).show();}});
             }).show());
-            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,-2,1);ep.leftMargin=(i%2==0)?0:dp(6);ep.rightMargin=(i%2==0)?dp(6):0;ep.bottomMargin=dp(12);pair.addView(row,ep);
+            GridLayout.LayoutParams ep=new GridLayout.LayoutParams(GridLayout.spec(i/2),GridLayout.spec(i%2,1f));ep.width=0;ep.height=-2;ep.setMargins(dp(3),0,dp(3),dp(8));entries.addView(row,ep);
         }
         TextView footer=text("KUMAR 777  •  SECURE ADMIN",11,muted,true);footer.setGravity(Gravity.CENTER);root.addView(footer);setContentView(scroll);
     }
