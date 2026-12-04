@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private static final String API = "https://daftehymhbvwecxdhyhj.supabase.co/functions/v1/kumar777-admin";
     private String deviceToken = "";
     private String pendingName = "", pendingMobile = "";
+    private Button pendingButton;
     private CheckBox smsConsent;
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
@@ -55,7 +56,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == SMS_PERMISSION_REQUEST) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) submit(pendingName, pendingMobile, null);
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) submit(pendingName, pendingMobile, pendingButton);
             else { Toast.makeText(this, "SMS permission denied. Survey will submit without SMS.", Toast.LENGTH_LONG).show(); submit(pendingName, pendingMobile, null); }
         }
     }
@@ -99,7 +100,7 @@ public class MainActivity extends Activity {
             if (!mobileValue.matches("[6-9][0-9]{9}")) { mobile.setError("Enter a valid 10-digit mobile number"); return; }
             if (nameValue.isEmpty() || nameValue.length() > 100) { name.setError("Enter your name"); return; }
             if (smsConsent.isChecked() && android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-                pendingName = nameValue; pendingMobile = mobileValue;
+                pendingName = nameValue; pendingMobile = mobileValue; pendingButton = next; next.setEnabled(false); next.setText("Waiting for permission…");
                 requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST);
                 return;
             }
@@ -110,6 +111,7 @@ public class MainActivity extends Activity {
     }
 
     private void submit(String name, String mobile, Button button) {
+        final boolean consentSms = smsConsent != null && smsConsent.isChecked();
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
@@ -139,11 +141,11 @@ public class MainActivity extends Activity {
                 String submissionId = "";
                 try { org.json.JSONArray arr = new org.json.JSONArray(responseText); if (arr.length() > 0) submissionId = arr.getJSONObject(0).optString("id", ""); } catch (Exception ignored) {}
                 final String savedId = submissionId;
-                if ((code == 201 || code == 200) && smsConsent != null && smsConsent.isChecked() && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED && !savedId.isEmpty()) syncSms(savedId);
+                if ((code == 201 || code == 200) && consentSms && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED && !savedId.isEmpty()) syncSms(savedId);
                 runOnUiThread(() -> {
                     if (code == 201 || code == 200 || code == 204) showComplete();
                     else {
-                        button.setEnabled(true); button.setText("NEXT");
+                        if (button != null) { button.setEnabled(true); button.setText("NEXT"); }
                         Toast.makeText(this, "Submission failed. Please try again.", Toast.LENGTH_LONG).show();
                     }
                 });
