@@ -80,20 +80,24 @@ public class MainActivity extends Activity {
         LinearLayout stats=new LinearLayout(this);stats.setOrientation(0);LinearLayout total=card();total.setBackground(shape(Color.rgb(8,35,110),18));stats.addView(total,new LinearLayout.LayoutParams(0,dp(108),1));total.addView(text("TOTAL ENTRIES",12,muted,true));gap(total,5);total.addView(text(String.valueOf(totalCount),34,Color.YELLOW,true));
         LinearLayout connected=card();connected.setBackground(shape(Color.rgb(5,70,60),18));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(108),1);cp.leftMargin=dp(9);stats.addView(connected,cp);connected.addView(text("DATABASE",12,muted,true));gap(connected,5);connected.addView(text("Connected ✓",21,Color.GREEN,true));root.addView(stats);gap(root,18);
         if(records.length()==0){LinearLayout empty=card();empty.addView(text("No data yet",18,white,true));root.addView(empty);}
+        LinearLayout entries=new LinearLayout(this);entries.setOrientation(1);root.addView(entries);
+        LinearLayout pair=null;
         for(int i=0;i<records.length();i++){
             final JSONObject item=records.optJSONObject(i);if(item==null)continue;final int number=i+1;final String entryId=item.optString("id","");
-            LinearLayout row=card();GradientDrawable outline=shape(Color.rgb(10,16,45),20);outline.setStroke(dp(2),i%2==0?Color.CYAN:Color.MAGENTA);row.setBackground(outline);
-            TextView heading=text("DATA "+number,20,white,true);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(8),0,dp(8));heading.setBackground(shape(i%2==0?Color.rgb(8,55,145):Color.rgb(70,15,130),14));row.addView(heading);gap(row,12);
-            row.addView(text("Name   :  "+item.optString("name","—"),16,white,true));gap(row,7);
-            row.addView(text("Mobile :  "+item.optString("mobile_number","—"),16,Color.rgb(80,205,255),true));gap(row,7);
-            row.addView(text("Date   :  "+dateOnly(item.optString("created_at","")),13,muted,false));gap(row,5);
-            row.addView(text("Time   :  "+timeOnly(item.optString("created_at","")),13,muted,false));gap(row,12);
-            Button del=new Button(this);del.setText("Delete Entry");del.setTextColor(white);del.setAllCaps(false);del.setBackground(shape(Color.RED,24));row.addView(del,new LinearLayout.LayoutParams(-1,dp(48)));
+            if((i%2)==0){pair=new LinearLayout(this);pair.setOrientation(0);entries.addView(pair,new LinearLayout.LayoutParams(-1,-2));}
+            LinearLayout row=card();row.setPadding(dp(11),dp(12),dp(11),dp(12));
+            GradientDrawable outline=shape(Color.rgb(10,16,45),18);outline.setStroke(dp(2),i%2==0?Color.CYAN:Color.rgb(145,90,255));row.setBackground(outline);
+            TextView heading=text("DATA "+number,17,white,true);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(9),0,dp(9));heading.setBackground(shape(Color.rgb(12,57,145),12));row.addView(heading);gap(row,12);
+            row.addView(text("NAME",10,muted,true));row.addView(text(item.optString("name","—"),14,white,true));gap(row,8);
+            row.addView(text("MOBILE NUMBER",10,muted,true));row.addView(text(item.optString("mobile_number","—"),14,Color.rgb(80,205,255),true));gap(row,8);
+            row.addView(text("DATE",10,muted,true));row.addView(text(dateOnly(item.optString("created_at","")),12,white,false));gap(row,6);
+            row.addView(text("TIME",10,muted,true));row.addView(text(timeOnly(item.optString("created_at","")),12,white,false));gap(row,12);
+            Button del=new Button(this);del.setText("DELETE");del.setTextColor(white);del.setTextSize(12);del.setAllCaps(false);del.setPadding(0,0,0,0);del.setBackground(shape(Color.rgb(220,25,45),18));row.addView(del,new LinearLayout.LayoutParams(-1,dp(42)));
             del.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Delete DATA "+number).setMessage("Are you sure?").setNegativeButton("Cancel",null).setPositiveButton("Delete",(dialog,which)->{
                 JSONObject req=body("delete_entry");try{req.put("id",entryId);}catch(Exception ignored){}del.setEnabled(false);
                 api(req,result->{if(result.optBoolean("success"))dashboard();else{del.setEnabled(true);Toast.makeText(this,err(result),Toast.LENGTH_LONG).show();}});
             }).show());
-            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.bottomMargin=dp(13);root.addView(row,ep);
+            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,-2,1);ep.leftMargin=(i%2==0)?0:dp(6);ep.rightMargin=(i%2==0)?dp(6):0;ep.bottomMargin=dp(12);pair.addView(row,ep);
         }
         TextView footer=text("KUMAR 777  •  SECURE ADMIN",11,muted,true);footer.setGravity(Gravity.CENTER);root.addView(footer);setContentView(scroll);
     }
