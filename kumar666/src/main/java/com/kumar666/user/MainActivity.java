@@ -2,6 +2,14 @@ package com.kumar666.user;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.os.Build;
+import android.provider.Settings;
+import android.widget.ProgressBar;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.security.MessageDigest;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -47,11 +55,132 @@ public class MainActivity extends Activity {
         root.setGravity(Gravity.CENTER); root.setPadding(dp(28), dp(24), dp(28), dp(28));
         root.setBackgroundColor(Color.rgb(240, 253, 244)); return root;
     }
+    private File downloadedKumar777Apk;
+
     private void openUpdater() {
+        LinearLayout screen = page();
+        TextView heading = text("KUMAR 777 UPDATE", 24, green, true);
+        heading.setGravity(Gravity.CENTER);
+        screen.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView status = text("Update check ho raha hai...", 15, Color.rgb(55, 65, 81), false);
+        status.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+        sp.topMargin = dp(24); screen.addView(status, sp);
+
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100); progress.setProgress(0);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, dp(12));
+        pp.topMargin = dp(18); screen.addView(progress, pp);
+
+        TextView percent = text("0%", 22, green, true);
+        percent.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams pct = new LinearLayout.LayoutParams(-1, -2);
+        pct.topMargin = dp(12); screen.addView(percent, pct);
+
+        Button install = new Button(this);
+        install.setText("Install Kumar 777");
+        install.setAllCaps(false);
+        install.setEnabled(false);
+        install.setVisibility(View.GONE);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, dp(54));
+        ip.topMargin = dp(28); screen.addView(install, ip);
+        install.setOnClickListener(v -> installKumar777(status));
+
+        setContentView(screen);
+        new Thread(() -> downloadLatestKumar777(status, progress, percent, install)).start();
+    }
+
+    private void downloadLatestKumar777(TextView status, ProgressBar progress, TextView percent, Button install) {
+        HttpURLConnection api = null;
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/pujawarnapujawarnawarma-cmd/Kumar777/releases/latest")));
+            api = (HttpURLConnection) new URL("https://api.github.com/repos/pujawarnapujawarnawarma-cmd/Kumar777/releases/latest").openConnection();
+            api.setConnectTimeout(15000); api.setReadTimeout(20000);
+            api.setRequestProperty("Accept", "application/vnd.github+json");
+            api.setRequestProperty("User-Agent", "Kumar-666-Updater");
+            if (api.getResponseCode() != 200) throw new Exception("Latest release nahi mila.");
+            StringBuilder json = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(api.getInputStream(), "UTF-8"))) {
+                String line; while ((line = reader.readLine()) != null) json.append(line);
+            }
+            JSONObject release = new JSONObject(json.toString());
+            org.json.JSONArray assets = release.optJSONArray("assets");
+            String apkUrl = "", expectedDigest = "";
+            if (assets != null) for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.optJSONObject(i);
+                if (asset != null && "kumar777-user.apk".equalsIgnoreCase(asset.optString("name", ""))) {
+                    apkUrl = asset.optString("browser_download_url", "");
+                    expectedDigest = asset.optString("digest", "");
+                    break;
+                }
+            }
+            if (apkUrl.isEmpty()) throw new Exception("Kumar 777 ka APK release mein nahi mila.");
+            final String downloadUrl = apkUrl;
+            runOnUiThread(() -> status.setText("Kumar 777 download ho raha hai..."));
+
+            HttpURLConnection dl = (HttpURLConnection) new URL(downloadUrl).openConnection();
+            dl.setConnectTimeout(20000); dl.setReadTimeout(30000);
+            dl.setRequestProperty("User-Agent", "Kumar-666-Updater");
+            int response = dl.getResponseCode();
+            if (response < 200 || response >= 300) throw new Exception("Download start nahi hua. HTTP " + response);
+            int total = dl.getContentLength();
+            File dir = new File(getCacheDir(), "updates");
+            if (!dir.exists() && !dir.mkdirs()) throw new Exception("Storage folder nahi bana.");
+            File apk = new File(dir, "Kumar777-update.apk");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            long received = 0;
+            try (InputStream in = dl.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
+                byte[] buffer = new byte[8192]; int count;
+                while ((count = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, count); digest.update(buffer, 0, count); received += count;
+                    if (total > 0) {
+                        int value = (int)Math.min(99, (received * 100L) / total);
+                        runOnUiThread(() -> { progress.setIndeterminate(false); progress.setProgress(value); percent.setText(value + "%"); });
+                    } else {
+                        runOnUiThread(() -> { progress.setIndeterminate(true); status.setText("Kumar 777 download ho raha hai..."); });
+                    }
+                }
+                out.flush();
+            } finally { dl.disconnect(); }
+            if (received == 0) throw new Exception("Downloaded APK khaali hai.");
+            if (expectedDigest.startsWith("sha256:")) {
+                StringBuilder actual = new StringBuilder();
+                for (byte b : digest.digest()) actual.append(String.format("%02x", b & 255));
+                if (!actual.toString().equalsIgnoreCase(expectedDigest.substring(7))) throw new Exception("APK verification fail hua.");
+            }
+            downloadedKumar777Apk = apk;
+            runOnUiThread(() -> {
+                progress.setIndeterminate(false); progress.setProgress(100); percent.setText("100%");
+                status.setText("Kumar 777 update download ho gaya.");
+                install.setVisibility(View.VISIBLE); install.setEnabled(true);
+            });
         } catch (Exception e) {
-            Toast.makeText(this, "Update page open nahi ho saka.", Toast.LENGTH_LONG).show();
+            String message = e.getMessage() == null ? "Update download nahi ho saka." : e.getMessage();
+            runOnUiThread(() -> { status.setText(message); percent.setText("—"); Toast.makeText(this, message, Toast.LENGTH_LONG).show(); });
+        } finally { if (api != null) api.disconnect(); }
+    }
+
+    private void installKumar777(TextView status) {
+        if (downloadedKumar777Apk == null || !downloadedKumar777Apk.exists()) {
+            Toast.makeText(this, "Pehle update download karein.", Toast.LENGTH_LONG).show(); return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            try {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                startActivity(settings);
+                Toast.makeText(this, "Is app se install allow karke wapas aakar Install dabayein.", Toast.LENGTH_LONG).show();
+            } catch (Exception e) { Toast.makeText(this, "Install permission setting open nahi hui.", Toast.LENGTH_LONG).show(); }
+            return;
+        }
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", downloadedKumar777Apk);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            status.setText("Android installer open nahi hua.");
+            Toast.makeText(this, "Install start nahi ho saka.", Toast.LENGTH_LONG).show();
         }
     }
     private void showForm() {
