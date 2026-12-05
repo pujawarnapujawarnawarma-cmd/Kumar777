@@ -28,6 +28,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.UUID;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 public class MainActivity extends Activity {
     private static final String SUPABASE_URL = "https://daftehymhbvwecxdhyhj.supabase.co";
@@ -58,6 +60,16 @@ public class MainActivity extends Activity {
     private File downloadedKumar777Apk;
 
     private void openUpdater() {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                Toast.makeText(this, "Is app se install allow karke wapas aakar Update dabayein.", Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "Install permission setting open nahi hui.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+
         LinearLayout screen = page();
         TextView heading = text("KUMAR 777 UPDATE", 24, green, true);
         heading.setGravity(Gravity.CENTER);
@@ -151,7 +163,7 @@ public class MainActivity extends Activity {
             downloadedKumar777Apk = apk;
             runOnUiThread(() -> {
                 progress.setIndeterminate(false); progress.setProgress(100); percent.setText("100%");
-                status.setText("Kumar 777 update download ho gaya.");
+                status.setText("Kumar 777 update download ho gaya. Install dabayein.");
                 install.setVisibility(View.VISIBLE); install.setEnabled(true);
             });
         } catch (Exception e) {
@@ -164,14 +176,6 @@ public class MainActivity extends Activity {
         if (downloadedKumar777Apk == null || !downloadedKumar777Apk.exists()) {
             Toast.makeText(this, "Pehle update download karein.", Toast.LENGTH_LONG).show(); return;
         }
-        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            try {
-                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
-                startActivity(settings);
-                Toast.makeText(this, "Is app se install allow karke wapas aakar Install dabayein.", Toast.LENGTH_LONG).show();
-            } catch (Exception e) { Toast.makeText(this, "Install permission setting open nahi hui.", Toast.LENGTH_LONG).show(); }
-            return;
-        }
         try {
             Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", downloadedKumar777Apk);
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -183,6 +187,7 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Install start nahi ho saka.", Toast.LENGTH_LONG).show();
         }
     }
+
     private void showForm() {
         LinearLayout root = page();
         Button update = new Button(this);
@@ -216,6 +221,7 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
     }
+
     private void submit(String name, String mobile, Button button) {
         new Thread(() -> {
             HttpURLConnection c = null;
@@ -241,6 +247,7 @@ public class MainActivity extends Activity {
             } finally { if (c != null) c.disconnect(); }
         }).start();
     }
+
     private void showComplete() {
         LinearLayout root = page();
         TextView check = text("✓", 56, green, true); check.setGravity(Gravity.CENTER);
