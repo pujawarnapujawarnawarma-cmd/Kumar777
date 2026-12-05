@@ -1,14 +1,9 @@
 plugins { id 'com.android.application' }
 
-def keystorePropertiesFile = rootProject.file("keystore.properties")
-def keystoreProperties = new Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-}
-
 android {
     namespace 'com.kumar777.app'
     compileSdk 35
+    
     defaultConfig {
         applicationId 'com.kumar777.app'
         minSdk 23
@@ -20,9 +15,9 @@ android {
     signingConfigs {
         release {
             storeFile file("keystore.p12")
-            storePassword keystoreProperties['storePassword']
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
+            storePassword "123456"
+            keyAlias "my-key"
+            keyPassword "123456"
         }
     }
 
