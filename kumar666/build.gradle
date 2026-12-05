@@ -1,0 +1,2 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.kumar666.user'; compileSdk 35; defaultConfig { applicationId 'com.kumar666.user'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0' }; signingConfigs { release { storeFile file('../app/keystore.p12'); storePassword '123456'; keyAlias 'my-key'; keyPassword '123456' } }; buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } } }
