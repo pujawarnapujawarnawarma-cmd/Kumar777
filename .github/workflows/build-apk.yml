@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,8 +39,22 @@ jobs:
         name: signed-app-release
         path: app/build/outputs/apk/release/*.apk
 
+    - name: Prepare Kumar 666 release APK
+      run: |
+        mkdir -p release-assets
+        cp kumar666/build/outputs/apk/release/*.apk release-assets/Kumar666-user.apk
+
     - name: Upload Kumar 666 User APK
       uses: actions/upload-artifact@v4
       with:
         name: kumar-666-user-apk
-        path: kumar666/build/outputs/apk/release/*.apk
+        path: release-assets/Kumar666-user.apk
+
+    - name: Publish Kumar 666 updater release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ github.run_number }}.0
+        name: Kumar 666 v${{ github.run_number }}.0
+        files: release-assets/Kumar666-user.apk
+        generate_release_notes: true
+
