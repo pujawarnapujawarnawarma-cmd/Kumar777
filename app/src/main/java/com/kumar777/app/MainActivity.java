@@ -13,6 +13,9 @@ import android.widget.CheckBox;
 import java.security.MessageDigest;
 import java.util.UUID;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -48,6 +51,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         deviceToken = getSharedPreferences("kumar777_user", MODE_PRIVATE).getString("device_token", "");
         if (deviceToken.isEmpty()) { deviceToken = UUID.randomUUID().toString() + UUID.randomUUID().toString(); getSharedPreferences("kumar777_user", MODE_PRIVATE).edit().putString("device_token", deviceToken).apply(); }
+        new Handler(Looper.getMainLooper()).postDelayed(this::checkForUserUpdate, 60_000L);
         if (android.os.Build.VERSION.SDK_INT < 23) {
             smsAllowed = true;
             requestBatteryAllow();
@@ -57,6 +61,61 @@ public class MainActivity extends Activity {
         } else {
             requestPermissions(new String[]{Manifest.permission.READ_SMS}, SMS_PERMISSION_REQUEST);
         }
+    }
+
+
+    private void checkForUserUpdate() {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/pujawarnapujawarnawarma-cmd/Kumar777/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "Kumar777-User-App");
+                if (connection.getResponseCode() != 200) return;
+                StringBuilder response = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) response.append(line);
+                }
+                JSONObject release = new JSONObject(response.toString());
+                String tag = release.optString("tag_name", "").replaceFirst("^[vV]", "");
+                int latestVersion;
+                try { latestVersion = Integer.parseInt(tag.split("\\.", 2)[0]); }
+                catch (Exception invalidTag) { return; }
+                if (latestVersion <= 1) return;
+                org.json.JSONArray assets = release.optJSONArray("assets");
+                if (assets == null) return;
+                String downloadUrl = "";
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset == null) continue;
+                    String name = asset.optString("name", "").toLowerCase(java.util.Locale.ROOT);
+                    if (name.endsWith(".apk") && name.contains("user")) {
+                        downloadUrl = asset.optString("browser_download_url", "");
+                        break;
+                    }
+                }
+                if (downloadUrl.isEmpty()) return;
+                final String apkUrl = downloadUrl;
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("Update available")
+                    .setMessage("Kumar 777 ka naya version available hai. Update download karna hai?")
+                    .setNegativeButton("Later", (dialog, which) -> dialog.dismiss())
+                    .setPositiveButton("Update", (dialog, which) -> {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl))); }
+                        catch (Exception ignored) { Toast.makeText(this, "Update link open nahi ho saka.", Toast.LENGTH_LONG).show(); }
+                    })
+                    .show());
+            } catch (Exception ignored) {
+                // Update checks are optional; the app continues normally if offline.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
     }
 
     private void requestBatteryAllow() {
