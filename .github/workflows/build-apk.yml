@@ -28,12 +28,7 @@ jobs:
 
     - name: Decode Keystore
       run: |
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > keystore.p12
-        echo "storeFile=keystore.p12" > keystore.properties
-        echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" >> keystore.properties
-        echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> keystore.properties
-        echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
-        cp keystore.p12 app/keystore.p12
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.p12
 
     - name: Build Signed APK
       run: gradle assembleRelease
