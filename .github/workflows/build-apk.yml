@@ -30,7 +30,7 @@ jobs:
       run: |
         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.p12
 
-    # 👇 Yahan Kumar 777 ka asli module build hoga
+    # 👇 Yahan humne `:kumar777:app` likha hai kyunki aapka module app folder ke andar hai
     - name: Build Signed APKs
       run: gradle :app:assembleRelease :kumar666:assembleRelease :kumar777:app:assembleRelease
 
@@ -51,7 +51,7 @@ jobs:
         name: kumar-666-user-apk
         path: release-assets/Kumar666-user.apk
 
-    # 👇 Kumar 777 app folder ki APK upload hogi
+    # 👇 Yahan `kumar777/app` ka path diya hai taaki sahi APK uthaye
     - name: Prepare Kumar 777 release APK
       run: |
         mkdir -p release-assets
