@@ -1,4 +1,6 @@
-apply plugin: 'com.android.application'
+plugins {
+    id 'com.android.application'
+}
 
 android {
     namespace 'com.kumar777.app'
@@ -14,7 +16,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('../app/keystore.p12')
+            storeFile file('../../app/keystore.p12')
             storePassword '123456'
             keyAlias 'my-key'
             keyPassword '123456'
