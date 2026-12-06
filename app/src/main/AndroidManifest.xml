@@ -11,11 +11,23 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         
+        <!-- Ye humari asli activity hai -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
-            <!-- Launcher (icon) ka code yahan nahi hai. Home screen pe icon nahi aayega. -->
         </activity>
+
+        <!-- Ye trick hai home screen icon hide karne ke liye -->
+        <activity-alias
+            android:name=".LauncherAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
     </application>
 </manifest>
