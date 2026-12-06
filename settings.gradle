@@ -1,18 +1,18 @@
-pluginManagement {
-    repositories {
+pluginManagement { 
+    repositories { 
         google()
         mavenCentral()
-        gradlePluginPortal()
-    }
+        gradlePluginPortal() 
+    } 
 }
 
-dependencyResolutionManagement {
+dependencyResolutionManagement { 
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
+    repositories { 
         google()
-        mavenCentral()
-    }
+        mavenCentral() 
+    } 
 }
 
 rootProject.name = 'Kumar777'
-include ':app', ':admin', ':kumar666'
+include ':app', ':admin', ':kumar666', ':kumar777:app'
