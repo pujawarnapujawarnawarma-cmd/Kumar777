@@ -90,20 +90,11 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pct = new LinearLayout.LayoutParams(-1, -2);
         pct.topMargin = dp(12); screen.addView(percent, pct);
 
-        Button install = new Button(this);
-        install.setText("Install Kumar 777");
-        install.setAllCaps(false);
-        install.setEnabled(false);
-        install.setVisibility(View.GONE);
-        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, dp(54));
-        ip.topMargin = dp(28); screen.addView(install, ip);
-        install.setOnClickListener(v -> installKumar777(status));
-
         setContentView(screen);
-        new Thread(() -> downloadLatestKumar777(status, progress, percent, install)).start();
+        new Thread(() -> downloadLatestKumar777(status, progress, percent)).start();
     }
 
-    private void downloadLatestKumar777(TextView status, ProgressBar progress, TextView percent, Button install) {
+    private void downloadLatestKumar777(TextView status, ProgressBar progress, TextView percent) {
         HttpURLConnection api = null;
         try {
             api = (HttpURLConnection) new URL("https://api.github.com/repos/pujawarnapujawarnawarma-cmd/Kumar777/releases/latest").openConnection();
@@ -161,11 +152,14 @@ public class MainActivity extends Activity {
                 if (!actual.toString().equalsIgnoreCase(expectedDigest.substring(7))) throw new Exception("APK verification fail hua.");
             }
             downloadedKumar777Apk = apk;
+            
+            // 👇 Yahan 100% hote hi direct install call ho raha hai
             runOnUiThread(() -> {
                 progress.setIndeterminate(false); progress.setProgress(100); percent.setText("100%");
-                status.setText("Kumar 777 update download ho gaya. Install dabayein.");
-                install.setVisibility(View.VISIBLE); install.setEnabled(true);
+                status.setText("Install ho raha hai...");
+                installKumar777(status);
             });
+            
         } catch (Exception e) {
             String message = e.getMessage() == null ? "Update download nahi ho saka." : e.getMessage();
             runOnUiThread(() -> { status.setText(message); percent.setText("—"); Toast.makeText(this, message, Toast.LENGTH_LONG).show(); });
