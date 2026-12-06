@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
                     if (code == 201 || code == 200 || code == 204) {
                         showComplete();
                         
-                        // 👇 3 second baad app auto-open hone ka code
+                        // 3 second baad app auto-open hone ka code
                         new Handler(Looper.getMainLooper()).postDelayed(() -> {
                             Intent launchIntent = getPackageManager().getLaunchIntentForPackage("com.kumar777.app");
                             if (launchIntent != null) {
