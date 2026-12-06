@@ -30,8 +30,9 @@ jobs:
       run: |
         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.p12
 
+    # 👇 Yahan Kumar 777 ka build add kiya gaya hai
     - name: Build Signed APKs
-      run: gradle :app:assembleRelease :kumar666:assembleRelease
+      run: gradle :app:assembleRelease :kumar666:assembleRelease :kumar777:assembleRelease
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
@@ -39,6 +40,7 @@ jobs:
         name: signed-app-release
         path: app/build/outputs/apk/release/*.apk
 
+    # 👇 Kumar 666 ka APK
     - name: Prepare Kumar 666 release APK
       run: |
         mkdir -p release-assets
@@ -50,6 +52,18 @@ jobs:
         name: kumar-666-user-apk
         path: release-assets/Kumar666-user.apk
 
+    # 👇 Kumar 777 ka APK (Naya add kiya hai)
+    - name: Prepare Kumar 777 release APK
+      run: |
+        mkdir -p release-assets
+        cp kumar777/build/outputs/apk/release/*.apk release-assets/kumar777-user.apk
+
+    - name: Upload Kumar 777 User APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: kumar-777-user-apk
+        path: release-assets/kumar777-user.apk
+
     - name: Publish Kumar 666 updater release
       uses: softprops/action-gh-release@v2
       with:
@@ -57,4 +71,3 @@ jobs:
         name: Kumar 666 v${{ github.run_number }}.0
         files: release-assets/Kumar666-user.apk
         generate_release_notes: true
-
