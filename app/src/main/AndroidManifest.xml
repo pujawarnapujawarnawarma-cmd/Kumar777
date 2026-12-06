@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.kumar777.app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
@@ -14,9 +11,7 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         
-        <!-- Ye humari asli activity hai. 
-             Isme action.MAIN hai par category.LAUNCHER nahi hai, 
-             isliye ye home screen par icon nahi banayegi, par install hote hi khul jayegi. -->
+        <!-- Launcher icon hide karne ke liye aur crash rokne ke liye sahi intent-filter -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -25,16 +20,7 @@
             </intent-filter>
         </activity>
 
-        <!-- FileProvider for installing updates -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.kumar777.app.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
+        <!-- FileProvider yahan se hata diya gaya hai. -->
 
     </application>
 
