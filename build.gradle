@@ -1,7 +1,41 @@
 plugins {
-    id 'com.android.application' version '8.7.3' apply false
+    id 'com.android.application'
 }
 
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
+android {
+    namespace 'com.kumar777.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.kumar777.app"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../app/keystore.p12')
+            storePassword '123456'
+            keyAlias 'my-key'
+            keyPassword '123456'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
 }
