@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'Kumar777'
-include ':app', ':admin', ':kumar666', ':kumar777:app'
+include ':app', ':admin', ':kumar666', ':kumar777'
