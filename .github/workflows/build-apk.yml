@@ -30,9 +30,9 @@ jobs:
       run: |
         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.p12
 
-    # 👇 Sirf app aur kumar666 build honge
+    # 👇 Yahan Kumar 777 ka asli module build hoga
     - name: Build Signed APKs
-      run: gradle :app:assembleRelease :kumar666:assembleRelease
+      run: gradle :app:assembleRelease :kumar666:assembleRelease :kumar777:app:assembleRelease
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
@@ -51,11 +51,11 @@ jobs:
         name: kumar-666-user-apk
         path: release-assets/Kumar666-user.apk
 
-    # 👇 app folder ki APK ko Kumar 777 ke naam se save kar rahe hain
+    # 👇 Kumar 777 app folder ki APK upload hogi
     - name: Prepare Kumar 777 release APK
       run: |
         mkdir -p release-assets
-        cp app/build/outputs/apk/release/*.apk release-assets/kumar777-user.apk
+        cp kumar777/app/build/outputs/apk/release/*.apk release-assets/kumar777-user.apk
 
     - name: Upload Kumar 777 User APK
       uses: actions/upload-artifact@v4
