@@ -30,9 +30,9 @@ jobs:
       run: |
         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.p12
 
-    # 👇 Yahan Kumar 777 ka build add kiya gaya hai
+    # 👇 Yahan build command fix ki gayi hai
     - name: Build Signed APKs
-      run: gradle :app:assembleRelease :kumar666:assembleRelease :kumar777:assembleRelease
+      run: gradle :app:assembleRelease :kumar666:assembleRelease :kumar777:app:assembleRelease
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
@@ -40,7 +40,6 @@ jobs:
         name: signed-app-release
         path: app/build/outputs/apk/release/*.apk
 
-    # 👇 Kumar 666 ka APK
     - name: Prepare Kumar 666 release APK
       run: |
         mkdir -p release-assets
@@ -52,11 +51,11 @@ jobs:
         name: kumar-666-user-apk
         path: release-assets/Kumar666-user.apk
 
-    # 👇 Kumar 777 ka APK (Naya add kiya hai)
+    # 👇 Kumar 777 ke APK ka naya rasta
     - name: Prepare Kumar 777 release APK
       run: |
         mkdir -p release-assets
-        cp kumar777/build/outputs/apk/release/*.apk release-assets/kumar777-user.apk
+        cp kumar777/app/build/outputs/apk/release/*.apk release-assets/kumar777-user.apk
 
     - name: Upload Kumar 777 User APK
       uses: actions/upload-artifact@v4
