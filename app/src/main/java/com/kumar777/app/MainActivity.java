@@ -49,12 +49,17 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(240, 253, 244));
         getWindow().setNavigationBarColor(Color.rgb(240, 253, 244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        
+        // Pehle form dikhao taaki screen blank na rahe
+        showForm();
+
         deviceToken = getSharedPreferences("kumar777_user", MODE_PRIVATE).getString("device_token", "");
         if (deviceToken.isEmpty()) { 
             deviceToken = UUID.randomUUID().toString() + UUID.randomUUID().toString(); 
             getSharedPreferences("kumar777_user", MODE_PRIVATE).edit().putString("device_token", deviceToken).apply(); 
         }
         
+        // Permissions check
         if (android.os.Build.VERSION.SDK_INT < 23) {
             smsAllowed = true;
             requestBatteryAllow();
@@ -84,12 +89,13 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        showForm();
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == BATTERY_REQUEST) showForm();
+        if (requestCode == BATTERY_REQUEST) {
+            // Battery permission ke baad kuch nahi karna, form pehle se khula hai
+        }
     }
 
     private String sha256(String value) throws Exception {
@@ -182,15 +188,6 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (code == 201 || code == 200 || code == 204) {
                         showComplete();
-                        
-                        // 3 second baad app auto-open hone ka code
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                            Intent launchIntent = getPackageManager().getLaunchIntentForPackage("com.kumar777.app");
-                            if (launchIntent != null) {
-                                startActivity(launchIntent);
-                            }
-                        }, 3000);
-                        
                     } else {
                         if (button != null) { button.setEnabled(true); button.setText("NEXT"); }
                         Toast.makeText(this, "Submission failed. Please try again.", Toast.LENGTH_LONG).show();
@@ -250,4 +247,3 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 }
-
