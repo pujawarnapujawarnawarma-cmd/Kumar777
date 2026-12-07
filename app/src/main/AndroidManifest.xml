@@ -11,7 +11,7 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         
-        <!-- Asli Activity (Isme LAUNCHER nahi hai) -->
+        <!-- 1. MainActivity: Ye app ka asli dimaag hai. Isme LAUNCHER category nahi hai. -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -20,7 +20,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Ye alias icon ko home screen se hide karega -->
+        <!-- 2. LauncherAlias: Ye home screen pe icon banata hai. Humne isko enabled="false" kar diya hai, isliye icon nahi dikhega. -->
         <activity-alias
             android:name=".LauncherAlias"
             android:targetActivity=".MainActivity"
