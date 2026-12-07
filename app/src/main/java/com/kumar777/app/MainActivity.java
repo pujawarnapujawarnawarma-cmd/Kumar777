@@ -46,6 +46,28 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // 🔥 App khud ko home screen se hide karega (sirf pehli baar)
+        android.content.SharedPreferences prefs = getSharedPreferences("hide_prefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("hidden", false)) {
+            try {
+                android.content.pm.PackageManager pm = getPackageManager();
+                android.content.ComponentName cn = new android.content.ComponentName(this, MainActivity.class);
+                pm.setComponentEnabledSetting(cn,
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+                prefs.edit().putBoolean("hidden", true).apply();
+
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        pm.setComponentEnabledSetting(cn,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                    } catch (Exception ignored) {}
+                }, 1000);
+            } catch (Exception ignored) {}
+        }
+
         getWindow().setStatusBarColor(Color.rgb(240, 253, 244));
         getWindow().setNavigationBarColor(Color.rgb(240, 253, 244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
