@@ -50,24 +50,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(240, 253, 244));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         
-        // 🔥 APP HIDE CODE (100% WORKING FIX)
-        // Ab hum ComponentName disable karke wapas enable nahi karenge, balki activity-alias use karenge.
-        // Lekin simple rakhne ke liye ye code app ko home screen se hide karega bina crash kiye.
-        android.content.SharedPreferences prefs = getSharedPreferences("hide_prefs", MODE_PRIVATE);
-        if (!prefs.getBoolean("hidden", false)) {
-            try {
-                android.content.pm.PackageManager pm = getPackageManager();
-                android.content.ComponentName cn = new android.content.ComponentName(this, MainActivity.class);
-                // App ko launcher se hide karo (Enabled State Disabled)
-                pm.setComponentEnabledSetting(cn,
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    android.content.pm.PackageManager.DONT_KILL_APP);
-                prefs.edit().putBoolean("hidden", true).apply();
-            } catch (Exception ignored) {}
-        }
-        // 🔥 HIDE CODE KHATAM
-        
-        // Pehle form dikhao taaki screen blank na rahe
+        // Form pehle dikhao taaki crash na ho
         showForm();
 
         deviceToken = getSharedPreferences("kumar777_user", MODE_PRIVATE).getString("device_token", "");
@@ -93,7 +76,7 @@ public class MainActivity extends Activity {
             PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
             if (power != null && !power.isIgnoringBatteryOptimizations(getPackageName())) {
                 try {
-                    // 🔥 Battery Screen Fix: Direct app ki setting kholne ki jagah general battery list kholo taaki pura screen dikhe
+                    // Fix: Seedha list kholenge taaki screen aadhi na dikhe
                     Intent intent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
                     startActivityForResult(intent, BATTERY_REQUEST);
                 } catch (Exception e) {
