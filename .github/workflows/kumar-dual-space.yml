@@ -1,0 +1,55 @@
+name: Build Kumar Dual Space (Android 14)
+on:
+  workflow_dispatch:
+  push:
+    branches: [dual-space-lite]
+    paths:
+      - '.github/workflows/kumar-dual-space.yml'
+      - 'dualspacelite/**'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project branch
+        uses: actions/checkout@v4
+      - name: Checkout Android virtualization engine
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: b3c634ad7941765df3da84a207aca94b7861afae
+          path: virtualapp-src
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: yes | sdkmanager "ndk;21.4.7075529" || true
+      - name: Apply Kumar branding
+        working-directory: virtualapp-src
+        run: |
+          sed -i 's#<string name="app_name">VirtualApp</string>#<string name="app_name">Kumar Dual Space</string>#' app/src/main/res/values/strings.xml
+          sed -i 's#<string name="vxp">VirtualApp</string>#<string name="vxp">Kumar Dual Space</string>#' app/src/main/res/values/strings.xml
+      - name: Build virtualization APKs
+        working-directory: virtualapp-src
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug -Dorg.gradle.java.home="$JAVA_HOME"
+      - name: Upload universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-Dual-Space-Universal
+          path: virtualapp-src/app/build/outputs/apk/debug/*-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-Dual-Space-ARM64
+          path: virtualapp-src/app/build/outputs/apk/debug/*-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 14
