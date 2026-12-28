@@ -1,4 +1,4 @@
-name: Build Kumar Dual Space (Android 14)
+name: Build Kumar Dual Space Work Profile (Android 14)
 on:
   workflow_dispatch:
   push:
