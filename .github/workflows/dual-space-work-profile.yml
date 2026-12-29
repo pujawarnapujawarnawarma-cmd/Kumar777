@@ -1,0 +1,46 @@
+name: Build Kumar Dual Space Work Profile
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dual-space-engine-evaluation
+    paths:
+      - workprofile/**
+      - .github/workflows/dual-space-work-profile.yml
+      - settings.gradle
+      - build.gradle
+      - gradle/**
+
+permissions:
+  contents: read
+
+jobs:
+  build-work-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated evaluation branch
+        uses: actions/checkout@v4
+        with:
+          ref: dual-space-engine-evaluation
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Build Work Profile helper
+        run: |
+          chmod +x gradlew
+          ./gradlew :workprofile:assembleDebug --no-daemon
+      - name: Upload debug APK (device evaluation only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kumar-Dual-Space-work-profile-evaluation
+          path: workprofile/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
