@@ -1,0 +1,55 @@
+name: Build VirtualApp engine candidate (isolated)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dual-space-engine-evaluation
+    paths:
+      - .github/workflows/dual-space-virtualapp-upstream.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-virtualapp-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Kumar 777 evaluation branch
+        uses: actions/checkout@v4
+        with:
+          ref: dual-space-engine-evaluation
+
+      - name: Checkout pinned VirtualApp source
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: b3c634ad7941765df3da84a207aca94b7861afae
+          path: virtualapp-source
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK and NDK required by candidate
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;30.0.0" "ndk;21.4.7075529"
+
+      - name: Build upstream debug APKs (candidate evaluation only)
+        working-directory: virtualapp-source
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload upstream evaluation APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: VirtualApp-upstream-evaluation-only
+          path: virtualapp-source/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
