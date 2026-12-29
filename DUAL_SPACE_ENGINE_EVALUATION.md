@@ -23,19 +23,15 @@ The universal APK contains the BlackBox native library for arm64-v8a and armeabi
 
 Candidate repository: https://github.com/fdavids77/BlackBoxReborn
 
-Pinned upstream revision used for this evaluation: `7b86a9d62a974650e0659825758931cd91140827` (2026-08-14).
+Pinned upstream revision used for this evaluation: `7b86a9d62a974650e0659825758931cd91140827` (2026-08-14). The workflow now checks out this exact commit instead of the moving `main` branch.
 
-The upstream documentation is inconsistent about WhatsApp support:
-- README claims an already-registered WhatsApp session can run in a virtual container.
-- `DEVELOPMENT.md` documents that WhatsApp registration is blocked by server-side Play Integrity checks; the proposed token bridge is explicitly unfinished.
-- WhatsApp companion linking is documented as failing.
-- `tools/wa_migrate.sh` requires ROOT and copies private WhatsApp data between Android users and BlackBox. This project will not use or recommend that migration script.
+The upstream documentation contains a material limitation: `DEVELOPMENT.md` says fresh WhatsApp registration inside the virtual container is blocked by server-side Play Integrity validation. The proposed token bridge is not working. The documented workaround is a ROOT-only script that copies private WhatsApp session data; this project will not use or recommend that workaround. WhatsApp companion linking is also documented as failing.
 
-Therefore, a successful Gradle build does **not** establish that a second WhatsApp account can register or operate on the target phone.
+Therefore, this candidate cannot currently be treated as a working second-account WhatsApp clone. A successful Gradle build only proves that the source compiles; it does **not** prove WhatsApp registration or operation.
 
 ## Security and licensing blockers
 
-1. The merged engine manifest declares sensitive/broad permissions including `READ_SMS`, `MANAGE_EXTERNAL_STORAGE`, `REQUEST_INSTALL_PACKAGES`, and `QUERY_ALL_PACKAGES`. These must be reviewed and minimized before giving a branded build to the user. Do not add SMS reading, hidden operation, or message forwarding to this clone.
+1. The inspected app manifest declares broad package visibility (`QUERY_ALL_PACKAGES`) and legacy external-storage permissions. The full merged manifest and runtime behavior still need review before any branded build. Do not add SMS reading, hidden operation, or message forwarding to this clone.
 2. The upstream README advertises GPL-3.0, while the checked-in `LICENSE` begins with Apache License 2.0. This conflict must be clarified before distributing a derivative or rebranded APK.
 3. The evaluation APK is unsigned/debug-signed and uses the upstream BlackBox app identity. It is not a release-signed Kumar 777 package.
 4. No physical-device test has been run. The user's exact Android 14 phone, CPU ABI, install behavior, WhatsApp registration, app-data isolation, reboot behavior, and coexistence with the original WhatsApp remain unverified.
