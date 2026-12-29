@@ -46,6 +46,28 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Verify APK contains the ARM64 virtualization engine
+        working-directory: virtualapp-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "No debug APKs were produced."
+            exit 1
+          fi
+          verified=0
+          for apk in "${apks[@]}"; do
+            echo "Checking $apk"
+            unzip -l "$apk" | grep -F 'lib/arm64-v8a/libva++.so' >/dev/null && verified=1 || true
+          done
+          if (( verified == 0 )); then
+            echo "The APKs do not contain libva++.so for arm64-v8a; this is not a usable engine build."
+            exit 1
+          fi
+          echo "ARM64 native virtualization library found."
+
       - name: Upload upstream evaluation APKs
         uses: actions/upload-artifact@v4
         with:
