@@ -22,44 +22,69 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
-        showScreen();
+        showHome();
     }
 
-    private void showScreen() {
+    private LinearLayout page() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(28, 32, 28, 32);
         root.setBackgroundColor(Color.rgb(245, 250, 247));
+        return root;
+    }
 
-        TextView title = new TextView(this);
-        title.setText("KUMAR DUAL SPACE");
-        title.setTextColor(Color.rgb(14, 120, 78));
-        title.setTextSize(25);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextColor(color);
+        view.setTextSize(size);
+        view.setGravity(Gravity.CENTER);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
+    }
 
-        TextView info = new TextView(this);
-        info.setText("Create a separate Android Work Profile. Apps installed in the briefcase profile keep separate app data and accounts from your personal profile.");
-        info.setTextColor(Color.DKGRAY);
-        info.setTextSize(16);
-        info.setGravity(Gravity.CENTER);
-        info.setPadding(0, 24, 0, 28);
+    private Button button(String label) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        return b;
+    }
+
+    private void showHome() {
+        LinearLayout root = page();
+        root.addView(text("KUMAR DUAL SPACE", 25, Color.rgb(14, 120, 78), true));
+        TextView info = text("Create a separate Android Work Profile. Apps installed with the briefcase badge keep their app data separate from your personal profile.", 16, Color.DKGRAY, false);
+        info.setPadding(0, 24, 0, 24);
         root.addView(info);
-
-        Button setup = new Button(this);
-        setup.setText("Set up separate profile");
-        setup.setAllCaps(false);
+        Button setup = button("Set up separate profile");
         root.addView(setup, new LinearLayout.LayoutParams(-1, -2));
         setup.setOnClickListener(v -> startProfileSetup());
-
-        TextView note = new TextView(this);
-        note.setText("Android will show its official setup and consent screens. After setup, open the Play Store with the briefcase badge and install WhatsApp there. This app does not copy or modify WhatsApp and cannot bypass WhatsApp account security.");
-        note.setTextColor(Color.GRAY);
-        note.setTextSize(13);
-        note.setPadding(0, 24, 0, 0);
+        Button guide = button("WhatsApp linked-device steps");
+        root.addView(guide, new LinearLayout.LayoutParams(-1, -2));
+        guide.setOnClickListener(v -> showLinkedDeviceGuide());
+        TextView note = text("Android controls profile creation. This helper does not copy WhatsApp data or bypass account security.", 13, Color.GRAY, false);
+        note.setPadding(0, 22, 0, 0);
         root.addView(note);
+        setContentView(root);
+    }
+
+    private void showLinkedDeviceGuide() {
+        LinearLayout root = page();
+        root.addView(text("LINK WHATSAPP AS A COMPANION", 21, Color.rgb(14, 120, 78), true));
+        TextView steps = text(
+            "1. Create the Work Profile using the button on the previous screen.\n\n" +
+            "2. Open the Play Store with the briefcase badge and install the official WhatsApp app.\n\n" +
+            "3. Open WhatsApp in the Work Profile. On its welcome screen, open the menu and choose “Link as companion device” to show the QR code.\n\n" +
+            "4. On your main phone WhatsApp, open Settings → Linked devices → Link a device, then scan that QR code.\n\n" +
+            "Important: this links the SAME WhatsApp account as a companion. It does not create a second independent account or move/copy private session data.",
+            15, Color.DKGRAY, false);
+        steps.setGravity(Gravity.START);
+        steps.setPadding(0, 22, 0, 22);
+        root.addView(steps);
+        Button back = button("Back");
+        root.addView(back, new LinearLayout.LayoutParams(-1, -2));
+        back.setOnClickListener(v -> showHome());
         setContentView(root);
     }
 
@@ -92,7 +117,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_PROFILE) {
             if (resultCode == RESULT_OK) {
-                Toast.makeText(this, "Profile setup completed. Look for apps with a briefcase badge.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Profile setup completed. Install WhatsApp from the briefcase Play Store.", Toast.LENGTH_LONG).show();
             } else {
                 Toast.makeText(this, "Work Profile setup was cancelled or not completed.", Toast.LENGTH_LONG).show();
             }
