@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: fdavids77/BlackBoxReborn
-          ref: main
+          ref: 7b86a9d62a974650e0659825758931cd91140827
           path: engine-source
 
       - name: Set up Java 17
