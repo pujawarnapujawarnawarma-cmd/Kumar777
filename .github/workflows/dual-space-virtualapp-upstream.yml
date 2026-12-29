@@ -40,11 +40,30 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-30" "platforms;android-34" "build-tools;30.0.0" "ndk;21.4.7075529"
 
-      - name: Build upstream debug APKs (candidate evaluation only)
+      - name: Rebrand isolated engine host as Kumar Clone
+        working-directory: virtualapp-source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/res/values/strings.xml")
+          s = p.read_text()
+          s = s.replace('<string name="app_name">VirtualApp</string>', '<string name="app_name">Kumar Clone</string>')
+          s = s.replace('<string name="vxp">VirtualApp</string>', '<string name="vxp">Kumar Clone</string>')
+          p.write_text(s)
+          p = Path("app/build.gradle")
+          s = p.read_text().replace('applicationId "io.va.exposed64"', 'applicationId "com.kumar777.clone"')
+          p.write_text(s)
+          PY
+
+      - name: Build Kumar Clone engine host APKs (isolated candidate)
         working-directory: virtualapp-source
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          for apk in app/build/outputs/apk/debug/VirtualApp-*.apk; do
+            [ -f "$apk" ] || continue
+            mv "$apk" "${apk/VirtualApp-/KumarClone-}"
+          done
 
       - name: Verify APK contains the ARM64 virtualization engine
         working-directory: virtualapp-source
@@ -68,10 +87,10 @@ jobs:
           fi
           echo "ARM64 native virtualization library found."
 
-      - name: Upload upstream evaluation APKs
+      - name: Upload Kumar Clone engine candidate APKs
         uses: actions/upload-artifact@v4
         with:
-          name: VirtualApp-upstream-evaluation-only
+          name: KumarClone-engine-candidate
           path: virtualapp-source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
