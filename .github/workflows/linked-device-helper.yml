@@ -11,7 +11,11 @@ on:
       - 'settings.gradle'
       - 'build.gradle'
       - '.github/workflows/linked-device-helper.yml'
+      - 'SECURITY_LICENSE_AUDIT.md'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -26,6 +30,8 @@ jobs:
           java-version: '17'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Build helper APK
         run: ./gradlew :workprofile:assembleDebug --no-daemon
       - name: Upload debug APK
